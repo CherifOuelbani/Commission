@@ -4,7 +4,7 @@ from odoo.exceptions import ValidationError, UserError
 from odoo.tests.common import TransactionCase, tagged
 
 
-@tagged('post_install', '-at_install')
+
 class TestVeganetCommission(TransactionCase):
     def setUp(self):
         super().setUp()
@@ -71,7 +71,7 @@ class TestVeganetCommission(TransactionCase):
         project = self.env['project.project'].create({
             'name': 'Projet Avec Retard',
             'user_commercial_id': self.commercial.id,
-            'eligible_budget': 10000,
+            'eligible_budget': 30000,
             'bonus_envelope': 1000,
             'timesheet_validated': True,
             'date_end_planned': date(2026, 6, 1),
