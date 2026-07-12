@@ -1,0 +1,91 @@
+<odoo>
+
+    <record id="view_project_form_inherit_veganet" model="ir.ui.view">
+        <field name="name">project.project.form.veganet</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+
+            
+            <xpath expr="//header" position="inside">
+                <button name="action_generate_commissions"
+                        type="object"
+                        string="Calculer Commissions"
+                        class="btn-primary"
+                        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+            </xpath>
+
+           
+            <xpath expr="//sheet" position="inside">
+
+                <group string="Informations Commission">
+
+                    <group>
+                        <field name="user_commercial_id"/>
+                        <field name="project_type"/>
+                        <field name="project_category"/>
+                        <field name="eligible_budget"/>
+                        <field name="bonus_envelope"/>
+                    </group>
+
+                    <group>
+                        <field name="advance_received"/>
+                        <field name="final_recovery_done"/>
+                        <field name="timesheet_validated"/>
+                    </group>
+
+                </group>
+
+                <group string="Planning">
+
+                    <group>
+                        <field name="date_start_planned"/>
+                        <field name="date_end_planned"/>
+                        <field name="date_end_real"/>
+                    </group>
+
+                    <group>
+                        <field name="allocation_mode"/>
+                    </group>
+
+                </group>
+
+                <!-- ========================= -->
+                <!-- NOTEBOOK -->
+                <!-- ========================= -->
+                <notebook>
+
+                    <!-- ALLOCATIONS -->
+                    <page string="Affectations Consultants">
+                        <field name="allocation_ids">
+                            <list editable="bottom">
+                                <field name="consultant_id"/>
+                                <field name="jh_delivered" readonly="1"/>
+                                <field name="percentage_share" readonly="1"/>
+                            </list>
+                        </field>
+                    </page>
+
+                    <!-- COMMISSIONS -->
+                    <page string="Commissions et Primes">
+                        <field name="commission_ids" readonly="1">
+                            <list>
+                                <field name="employee_id"/>
+                                <field name="commission_type"/>
+                                <field name="amount_theoretical"/>
+                                <field name="eligibility_rate"/>
+                                <field name="penalty_rate"/>
+                                <field name="amount_final"/>
+                                <field name="state"/>
+                            </list>
+                        </field>
+                    </page>
+
+                </notebook>
+
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

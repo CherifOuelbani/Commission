@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    
+    <record id="action_report_payroll_commission" model="ir.actions.report">
+        <field name="name">Rapport Paie Commissions</field>
+        <field name="model">veganet.project.commission</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">veganet_commission.report_payroll_commission</field>
+        <field name="report_file">veganet_commission.report_payroll_commission</field>
+        <field name="print_report_name">'Commissions_%s' % (object.id)</field>
+    </record>
+
+    
+    <template id="report_payroll_commission">
+
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+
+                <div class="page">
+
+                    <h2>Rapport Paie — Commissions &amp; Primes</h2>
+
+                    <p>
+                        <strong>Période :</strong>
+                        <span t-esc="period_label or 'N/A'"/>
+                    </p>
+
+                    <table class="table table-sm table-bordered">
+
+                        <thead>
+                            <tr>
+                                <th>Bénéficiaire</th>
+                                <th>Projet</th>
+                                <th>Type</th>
+                                <th class="text-end">Théorique</th>
+                                <th class="text-end">Éligibilité</th>
+                                <th class="text-end">Pénalité</th>
+                                <th class="text-end">Final</th>
+                                <th>État</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr t-foreach="docs" t-as="line">
+
+                                <td>
+                                    <span t-field="line.employee_id"/>
+                                </td>
+
+                                <td>
+                                    <span t-field="line.project_id"/>
+                                </td>
+
+                                <td>
+                                    <span t-field="line.commission_type"/>
+                                </td>
+
+                                <td class="text-end">
+                                    <span t-field="line.amount_theoretical"/>
+                                </td>
+
+                                <td class="text-end">
+                                    <span t-field="line.eligibility_rate"/>
+                                </td>
+
+                                <td class="text-end">
+                                    <span t-field="line.penalty_rate"/>
+                                </td>
+
+                                <td class="text-end">
+                                    <span t-field="line.amount_final"/>
+                                </td>
+
+                                <td>
+                                    <span t-field="line.state"/>
+                                </td>
+
+                            </tr>
+                        </tbody>
+
+                        <tfoot>
+                            <tr>
+                                <td colspan="6" class="text-end">
+                                    <strong>Total</strong>
+                                </td>
+
+                                <td class="text-end">
+                                    <strong t-esc="total_amount"/>
+                                </td>
+
+                                <td/>
+                            </tr>
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+            </t>
+        </t>
+
+    </template>
+
+</odoo>

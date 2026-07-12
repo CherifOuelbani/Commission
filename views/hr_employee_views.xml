@@ -1,0 +1,12 @@
+<odoo>
+    <record id="view_employee_form_inherit_veganet" model="ir.ui.view">
+        <field name="name">hr.employee.form.inherit.veganet</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='job_id']" position="after">
+                <field name="is_consultant"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

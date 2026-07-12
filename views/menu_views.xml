@@ -1,0 +1,114 @@
+<odoo>
+    <menuitem
+        id="menu_veganet_root"
+        name="Commissions &amp; Primes"
+        sequence="10"
+        groups="veganet_commission.group_commercial,veganet_commission.group_project_manager,veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+
+    <menuitem
+        id="menu_my_commissions"
+        name="Mes Commissions"
+        parent="menu_veganet_root"
+        action="action_my_commissions"
+        sequence="1"
+        groups="veganet_commission.group_commercial"/>
+
+    <record id="action_allocation" model="ir.actions.act_window">
+        <field name="name">Affectations Consultants</field>
+        <field name="res_model">veganet.project.allocation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_allocation"
+        name="Affectations"
+        parent="menu_veganet_root"
+        action="action_allocation"
+        sequence="2"
+        groups="veganet_commission.group_project_manager,veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+
+    <record id="action_commission" model="ir.actions.act_window">
+        <field name="name">Commissions &amp; Primes</field>
+        <field name="res_model">veganet.project.commission</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+    </record>
+
+    <menuitem
+        id="menu_commission"
+        name="Toutes les Lignes"
+        parent="menu_veganet_root"
+        action="action_commission"
+        sequence="3"
+        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+
+    <menuitem
+        id="menu_rh_validation"
+        name="Pré-validation RH"
+        parent="menu_veganet_root"
+        action="action_rh_validation"
+        sequence="4"
+        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+
+    <menuitem
+        id="menu_dg_validation"
+        name="Validation Direction"
+        parent="menu_veganet_root"
+        action="action_dg_validation"
+        sequence="5"
+        groups="veganet_commission.group_dg,base.group_system"/>
+
+    <menuitem
+        id="menu_dashboard_kpi"
+        name="Tableau de Bord KPI"
+        parent="menu_veganet_root"
+        sequence="6"
+        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+
+    <record id="menu_dashboard_kpi" model="ir.ui.menu">
+        <field name="action" eval="False"/>
+    </record>
+
+    <menuitem
+        id="menu_dashboard_kpi_monthly"
+        name="Commissions par mois"
+        parent="menu_dashboard_kpi"
+        action="action_dashboard_kpi_monthly"
+        sequence="1"/>
+
+    <menuitem
+        id="menu_dashboard_kpi_top"
+        name="Top commerciaux"
+        parent="menu_dashboard_kpi"
+        action="action_dashboard_kpi_top_commercial"
+        sequence="2"/>
+
+    <menuitem
+        id="menu_dashboard_kpi_consultants"
+        name="Primes par pôle"
+        parent="menu_dashboard_kpi"
+        action="action_dashboard_kpi_consultants"
+        sequence="3"/>
+
+    <menuitem
+        id="menu_payroll_export"
+        name="Export Paie"
+        parent="menu_veganet_root"
+        action="action_payroll_export_wizard"
+        sequence="7"
+        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+
+    <record id="action_commission_scale" model="ir.actions.act_window">
+        <field name="name">Barèmes Commissions</field>
+        <field name="res_model">veganet.commission.scale</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_commission_scale"
+        name="Barèmes"
+        parent="menu_veganet_root"
+        action="action_commission_scale"
+        sequence="8"
+        groups="veganet_commission.group_dg,base.group_system"/>
+
+</odoo>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_payroll_export_wizard_form" model="ir.ui.view">
+        <field name="name">payroll.export.wizard.form</field>
+        <field name="model">veganet.payroll.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Export Paie">
+                <group>
+                    <field name="period_month"/>
+                    <field name="state_filter"/>
+                </group>
+                <group invisible="not file_data">
+                    <field name="file_name" invisible="1"/>
+                    <field name="file_data" filename="file_name" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_export_excel" type="object" string="Exporter Excel (CSV)" class="btn-primary"/>
+                    <button name="action_export_pdf" type="object" string="Exporter PDF" class="btn-secondary"/>
+                    <button string="Fermer" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_payroll_export_wizard" model="ir.actions.act_window">
+        <field name="name">Export Paie</field>
+        <field name="res_model">veganet.payroll.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_commission_refuse_wizard_form" model="ir.ui.view">
+        <field name="name">commission.refuse.wizard.form</field>
+        <field name="model">veganet.commission.refuse.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Refus motivé">
+                <group>
+                    <field name="commission_ids" invisible="1"/>
+                    <field name="refusal_reason" placeholder="Motif du refus..."/>
+                </group>
+                <footer>
+                    <button name="action_refuse" type="object" string="Refuser" class="btn-primary"/>
+                    <button string="Annuler" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

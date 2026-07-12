@@ -1,0 +1,38 @@
+<odoo noupdate="1">
+    <record id="scale_xs" model="veganet.commission.scale">
+        <field name="name">XS</field>
+        <field name="budget_min">5000</field>
+        <field name="budget_max">9999</field>
+        <field name="amount">250</field>
+    </record>
+    <record id="scale_s" model="veganet.commission.scale">
+        <field name="name">S</field>
+        <field name="budget_min">10000</field>
+        <field name="budget_max">19999</field>
+        <field name="amount">500</field>
+    </record>
+    <record id="scale_m" model="veganet.commission.scale">
+        <field name="name">M</field>
+        <field name="budget_min">20000</field>
+        <field name="budget_max">29999</field>
+        <field name="amount">750</field>
+    </record>
+    <record id="scale_l" model="veganet.commission.scale">
+        <field name="name">L</field>
+        <field name="budget_min">30000</field>
+        <field name="budget_max">49999</field>
+        <field name="amount">1000</field>
+    </record>
+    <record id="scale_xl" model="veganet.commission.scale">
+        <field name="name">XL</field>
+        <field name="budget_min">50000</field>
+        <field name="budget_max">99999</field>
+        <field name="amount">1500</field>
+    </record>
+    <record id="scale_xxl" model="veganet.commission.scale">
+        <field name="name">XXL</field>
+        <field name="budget_min">100000</field>
+        <field name="budget_max">0</field>
+        <field name="amount">2500</field>
+    </record>
+</odoo>

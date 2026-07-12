@@ -1,0 +1,277 @@
+<odoo>
+    <record id="view_commission_search" model="ir.ui.view">
+        <field name="name">commission.search</field>
+        <field name="model">veganet.project.commission</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="project_id"/>
+                <field name="commission_type"/>
+                <filter string="Brouillon" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Vérifié" name="filter_verified" domain="[('state', '=', 'verified')]"/>
+                <filter string="Approuvé" name="filter_approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Payé" name="filter_paid" domain="[('state', '=', 'paid')]"/>
+                <filter string="Commissions commerciales" name="filter_commercial" domain="[('commission_type', '=', 'commercial')]"/>
+                <filter string="Primes consultants" name="filter_consultant" domain="[('commission_type', '=', 'consultant')]"/>
+                <group>
+                    <filter string="Bénéficiaire" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by': 'commission_type'}"/>
+                    <filter string="Projet" name="group_project" context="{'group_by': 'project_id'}"/>
+                    <filter string="État" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Période paie" name="group_payroll" context="{'group_by': 'payroll_period'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_commission_tree" model="ir.ui.view">
+        <field name="name">commission.tree</field>
+        <field name="model">veganet.project.commission</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="employee_id"/>
+                <field name="project_id"/>
+                <field name="commission_type"/>
+                <field name="amount_theoretical"/>
+                <field name="eligibility_rate"/>
+                <field name="penalty_rate"/>
+                <field name="amount_final"/>
+                <field name="payroll_period" optional="hide"/>
+                <field name="state" widget="badge"
+                    decoration-info="state == 'draft'"
+                    decoration-warning="state == 'verified'"
+                    decoration-success="state == 'approved'"
+                    decoration-muted="state == 'paid'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_commission_tree_dg_validation" model="ir.ui.view">
+        <field name="name">commission.tree.dg.validation</field>
+        <field name="model">veganet.project.commission</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <header>
+                    <button name="action_approve_all" type="object" string="Approuver la sélection"
+                        class="btn-primary"
+                        groups="veganet_commission.group_dg,base.group_system"/>
+                    <button name="action_open_bulk_refuse_wizard" type="object" string="Refuser la sélection"
+                        groups="veganet_commission.group_dg,base.group_system"/>
+                </header>
+                <field name="employee_id"/>
+                <field name="project_id"/>
+                <field name="commission_type"/>
+                <field name="amount_theoretical"/>
+                <field name="eligibility_rate"/>
+                <field name="penalty_rate"/>
+                <field name="amount_final"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_commission_tree_rh_validation" model="ir.ui.view">
+        <field name="name">commission.tree.rh.validation</field>
+        <field name="model">veganet.project.commission</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <header>
+                    <button name="action_verify" type="object" string="Vérifier la sélection"
+                        class="btn-primary"
+                        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+                </header>
+                <field name="employee_id"/>
+                <field name="project_id"/>
+                <field name="commission_type"/>
+                <field name="amount_theoretical"/>
+                <field name="amount_final"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_commission_form" model="ir.ui.view">
+        <field name="name">commission.form</field>
+        <field name="model">veganet.project.commission</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_verify" type="object" string="Vérifier" class="btn-primary"
+                        invisible="state != 'draft'"
+                        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+                    <button name="action_approve" type="object" string="Approuver" class="btn-primary"
+                        invisible="state != 'verified'"
+                        groups="veganet_commission.group_dg,base.group_system"/>
+                    <button name="action_open_refuse_wizard" type="object" string="Refuser"
+                        invisible="state != 'verified'"
+                        groups="veganet_commission.group_dg,base.group_system"/>
+                    <button name="action_mark_paid" type="object" string="Marquer Payé"
+                        invisible="state != 'approved'"
+                        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+                    <button name="action_reset_to_draft" type="object" string="Remettre en brouillon"
+                        invisible="state == 'paid'"
+                        groups="veganet_commission.group_dg,base.group_system"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,verified,approved,paid"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="is_frozen"/>
+                            <field name="employee_id" readonly="is_frozen"/>
+                            <field name="allocation_id" readonly="is_frozen"/>
+                            <field name="commission_type" readonly="is_frozen"/>
+                        </group>
+                        <group>
+                            <field name="amount_theoretical" readonly="is_frozen"/>
+                            <field name="eligibility_rate" readonly="is_frozen"/>
+                            <field name="penalty_rate" readonly="is_frozen"/>
+                            <field name="amount_final"/>
+                            <field name="payroll_period"/>
+                            <field name="is_frozen" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Traçabilité">
+                        <field name="calculation_note" nolabel="1"/>
+                        <field name="refusal_reason" invisible="not refusal_reason"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_commission_graph_monthly" model="ir.ui.view">
+        <field name="name">commission.graph.monthly</field>
+        <field name="model">veganet.project.commission</field>
+        <field name="arch" type="xml">
+            <graph string="Commissions validées par mois" type="bar" stacked="True">
+                <field name="payroll_period" interval="month"/>
+                <field name="commission_type"/>
+                <field name="amount_final" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_commission_graph_top_commercial" model="ir.ui.view">
+        <field name="name">commission.graph.top.commercial</field>
+        <field name="model">veganet.project.commission</field>
+        <field name="arch" type="xml">
+            <graph string="Top commerciaux" type="bar">
+                <field name="employee_id"/>
+                <field name="amount_final" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_commission_graph_commercial_dashboard" model="ir.ui.view">
+        <field name="name">commission.graph.commercial.dashboard</field>
+        <field name="model">veganet.project.commission</field>
+        <field name="arch" type="xml">
+            <graph string="Évolution de mes commissions" type="bar">
+                <field name="state"/>
+                <field name="amount_final" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_commission_graph_pie_consultants" model="ir.ui.view">
+        <field name="name">commission.graph.pie.consultants</field>
+        <field name="model">veganet.project.commission</field>
+        <field name="arch" type="xml">
+            <graph string="Primes par pôle consultant" type="pie">
+                <field name="employee_department_id"/>
+                <field name="amount_final" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_commission_pivot" model="ir.ui.view">
+        <field name="name">commission.pivot</field>
+        <field name="model">veganet.project.commission</field>
+        <field name="arch" type="xml">
+            <pivot string="Analyse Commissions">
+                <field name="commission_type" type="row"/>
+                <field name="state" type="col"/>
+                <field name="amount_final" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_dg_validation" model="ir.actions.act_window">
+        <field name="name">Validation Direction</field>
+        <field name="res_model">veganet.project.commission</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'verified')]</field>
+        <field name="context">{'search_default_filter_verified': 1}</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_commission_tree_dg_validation')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_commission_form')}),
+        ]"/>
+    </record>
+
+    <record id="action_rh_validation" model="ir.actions.act_window">
+        <field name="name">Pré-validation RH</field>
+        <field name="res_model">veganet.project.commission</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'draft')]</field>
+        <field name="context">{'search_default_filter_draft': 1}</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_commission_tree_rh_validation')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_commission_form')}),
+        ]"/>
+    </record>
+
+    <record id="action_my_commissions" model="ir.actions.act_window">
+        <field name="name">Mes Commissions</field>
+        <field name="res_model">veganet.project.commission</field>
+        <field name="view_mode">list,form,graph</field>
+        <field name="domain">[
+            ('commission_type', '=', 'commercial'),
+            ('employee_id.user_id', '=', uid),
+        ]</field>
+        <field name="context">{
+            'search_default_filter_commercial': 1,
+            'graph_view_ref': 'veganet_commission.view_commission_graph_commercial_dashboard',
+        }</field>
+    </record>
+
+    <record id="action_dashboard_kpi_monthly" model="ir.actions.act_window">
+        <field name="name">KPI — Commissions par mois</field>
+        <field name="res_model">veganet.project.commission</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="domain">[('state', 'in', ['approved', 'paid'])]</field>
+        <field name="context">{
+            'search_default_filter_approved': 1,
+            'graph_view_ref': 'veganet_commission.view_commission_graph_monthly',
+        }</field>
+    </record>
+
+    <record id="action_dashboard_kpi_top_commercial" model="ir.actions.act_window">
+        <field name="name">KPI — Top commerciaux</field>
+        <field name="res_model">veganet.project.commission</field>
+        <field name="view_mode">graph,list</field>
+        <field name="domain">[
+            ('state', 'in', ['approved', 'paid']),
+            ('commission_type', '=', 'commercial'),
+        ]</field>
+        <field name="context">{
+            'graph_view_ref': 'veganet_commission.view_commission_graph_top_commercial',
+        }</field>
+    </record>
+
+    <record id="action_dashboard_kpi_consultants" model="ir.actions.act_window">
+        <field name="name">KPI — Primes par pôle</field>
+        <field name="res_model">veganet.project.commission</field>
+        <field name="view_mode">graph,list</field>
+        <field name="domain">[
+            ('state', 'in', ['approved', 'paid']),
+            ('commission_type', '=', 'consultant'),
+        ]</field>
+        <field name="context">{
+            'graph_view_ref': 'veganet_commission.view_commission_graph_pie_consultants',
+        }</field>
+    </record>
+
+</odoo>
