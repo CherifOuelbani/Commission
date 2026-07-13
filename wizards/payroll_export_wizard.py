@@ -111,4 +111,5 @@ class VeganetPayrollExportWizard(models.TransientModel):
             'veganet_commission.action_report_payroll_commission'
         ).report_action(lines, data={
             'period_month': self.period_month.strftime('%B %Y'),
+            'doc_ids': lines.ids,
         })

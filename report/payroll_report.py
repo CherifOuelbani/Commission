@@ -7,19 +7,14 @@ class PayrollCommissionReport(models.AbstractModel):
 
     @api.model
     def _get_report_values(self, docids, data=None):
-
         data = data or {}
 
-        Commission = self.env['veganet.project.commission']
+        commission_ids = docids or data.get('doc_ids', [])
 
-      
-        if docids:
-            docs = Commission.browse(docids)
-        else:
-            docs = Commission.search([])  # fallback safe pour test
+        docs = self.env['veganet.project.commission'].browse(commission_ids)
 
         return {
-            'doc_ids': docids or docs.ids,
+            'doc_ids': docs.ids,
             'doc_model': 'veganet.project.commission',
             'docs': docs,
             'period_label': data.get('period_month', ''),

@@ -8,6 +8,8 @@ class ProjectProject(models.Model):
     user_commercial_id = fields.Many2one(
         'hr.employee',
         string='Commercial Responsable',
+        domain=[('is_consultant', '=', False)],
+        required=True,
     )
 
     project_type = fields.Selection(
