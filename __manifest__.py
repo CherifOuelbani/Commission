@@ -4,7 +4,7 @@
     'category': 'Project',
     'summary': 'Gestion des commissions et primes',
     'author': 'VEGANET',
-    'depends': ['base', 'project', 'hr', 'mail', 'hr_timesheet'],
+    'depends': ['base', 'project', 'hr', 'mail'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

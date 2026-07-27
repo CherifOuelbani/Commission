@@ -3,10 +3,10 @@
         <field name="name">allocation.tree</field>
         <field name="model">veganet.project.allocation</field>
         <field name="arch" type="xml">
-            <list>
+            <list editable="bottom">
                 <field name="project_id"/>
                 <field name="consultant_id"/>
-                <field name="jh_delivered" readonly="1"/>
+                <field name="jh_delivered"/>
                 <field name="percentage_share" readonly="1"/>
             </list>
         </field>
@@ -21,7 +21,7 @@
                     <group>
                         <field name="project_id"/>
                         <field name="consultant_id"/>
-                        <field name="jh_delivered" readonly="1"/>
+                        <field name="jh_delivered"/>
                         <field name="percentage_share" readonly="1"/>
                     </group>
                 </sheet>

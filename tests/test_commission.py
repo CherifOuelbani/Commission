@@ -18,17 +18,6 @@ class TestVeganetCommission(TransactionCase):
             'is_consultant': True,
         })
 
-    
-    def _create_timesheet(self, project, employee, hours):
-        vals = {
-            'name': 'Timesheet %s' % employee.name,
-            'project_id': project.id,
-            'employee_id': employee.id,
-            'unit_amount': hours,
-        }
-        if 'validated' in self.env['account.analytic.line']._fields:
-            vals['validated'] = True
-        return self.env['account.analytic.line'].create(vals)
 
     def test_standard_project_commission(self):
         project = self.env['project.project'].create({
@@ -67,7 +56,7 @@ class TestVeganetCommission(TransactionCase):
         self.assertEqual(commission.amount_final, 375)
 
     def test_consultant_bonus_with_delay_penalty(self):
-        """JH calculés depuis les timesheets : A=32h (4 JH), B=48h (6 JH) → ratio 40/60"""
+        """JH saisis manuellement : A=4 JH, B=6 JH → ratio 40/60"""
         project = self.env['project.project'].create({
             'name': 'Projet Avec Retard',
             'user_commercial_id': self.commercial.id,
@@ -78,20 +67,17 @@ class TestVeganetCommission(TransactionCase):
             'date_end_real': date(2026, 6, 9),
         })
 
-        
-        self._create_timesheet(project, self.consultant_a, 32.0)  # 32h → 4 JH
-        self._create_timesheet(project, self.consultant_b, 48.0)  # 48h → 6 JH
-
         alloc_a = self.env['veganet.project.allocation'].create({
             'project_id': project.id,
             'consultant_id': self.consultant_a.id,
+            'jh_delivered': 4.0,
         })
         alloc_b = self.env['veganet.project.allocation'].create({
             'project_id': project.id,
             'consultant_id': self.consultant_b.id,
+            'jh_delivered': 6.0,
         })
 
-       
         self.assertAlmostEqual(alloc_a.jh_delivered, 4.0, places=1)
         self.assertAlmostEqual(alloc_b.jh_delivered, 6.0, places=1)
 
@@ -210,21 +196,26 @@ class TestVeganetCommission(TransactionCase):
         })
         self.assertTrue(emp_title.is_consultant)
 
-    def test_jh_computed_from_timesheets(self):
-        """Vérifie que jh_delivered est bien calculé depuis les heures réelles des timesheets."""
+    def test_jh_manual_entry(self):
+        """Vérifie que jh_delivered est saisi manuellement et que le pourcentage se calcule correctement."""
         project = self.env['project.project'].create({
-            'name': 'Projet JH Auto',
+            'name': 'Projet JH Manuel',
             'user_commercial_id': self.commercial.id,
         })
-        self._create_timesheet(project, self.consultant_a, 16.0)  # 16h → 2 JH (à 8h/j)
-        
-        alloc = self.env['veganet.project.allocation'].create({
+        alloc_a = self.env['veganet.project.allocation'].create({
             'project_id': project.id,
             'consultant_id': self.consultant_a.id,
+            'jh_delivered': 3.0,
         })
-        self.assertAlmostEqual(alloc.jh_delivered, 2.0, places=1)
+        alloc_b = self.env['veganet.project.allocation'].create({
+            'project_id': project.id,
+            'consultant_id': self.consultant_b.id,
+            'jh_delivered': 7.0,
+        })
+        # Total = 10 JH → A=30%, B=70%
+        self.assertAlmostEqual(alloc_a.percentage_share, 30.0, places=1)
+        self.assertAlmostEqual(alloc_b.percentage_share, 70.0, places=1)
 
-       
-        self._create_timesheet(project, self.consultant_a, 8.0)  # +8h → total 3 JH
-        alloc._compute_jh_delivered()
-        self.assertAlmostEqual(alloc.jh_delivered, 3.0, places=1)
+        # Modification directe
+        alloc_a.jh_delivered = 5.0
+        self.assertAlmostEqual(alloc_a.jh_delivered, 5.0, places=1)

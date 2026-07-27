@@ -60,7 +60,7 @@
                         <field name="allocation_ids">
                             <list editable="bottom">
                                 <field name="consultant_id"/>
-                                <field name="jh_delivered" readonly="1"/>
+                                <field name="jh_delivered"/>
                                 <field name="percentage_share" readonly="1"/>
                             </list>
                         </field>
