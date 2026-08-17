@@ -108,7 +108,7 @@ class VeganetPayrollExportWizard(models.TransientModel):
             raise UserError(_('Aucune commission validée pour cette période.'))
 
         return self.env.ref(
-            'veganet_commission.action_report_payroll_commission'
+            'Commission.action_report_payroll_commission'
         ).report_action(lines, data={
             'period_month': self.period_month.strftime('%B %Y'),
             'doc_ids': lines.ids,

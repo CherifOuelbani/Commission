@@ -54,9 +54,9 @@
                 <header>
                     <button name="action_approve_all" type="object" string="Approuver la sélection"
                         class="btn-primary"
-                        groups="veganet_commission.group_dg,base.group_system"/>
+                        groups="Commission.group_dg,base.group_system"/>
                     <button name="action_open_bulk_refuse_wizard" type="object" string="Refuser la sélection"
-                        groups="veganet_commission.group_dg,base.group_system"/>
+                        groups="Commission.group_dg,base.group_system"/>
                 </header>
                 <field name="employee_id"/>
                 <field name="project_id"/>
@@ -78,7 +78,7 @@
                 <header>
                     <button name="action_verify" type="object" string="Vérifier la sélection"
                         class="btn-primary"
-                        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+                        groups="Commission.group_rh,Commission.group_dg,base.group_system"/>
                 </header>
                 <field name="employee_id"/>
                 <field name="project_id"/>
@@ -98,19 +98,19 @@
                 <header>
                     <button name="action_verify" type="object" string="Vérifier" class="btn-primary"
                         invisible="state != 'draft'"
-                        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+                        groups="Commission.group_rh,Commission.group_dg,base.group_system"/>
                     <button name="action_approve" type="object" string="Approuver" class="btn-primary"
                         invisible="state != 'verified'"
-                        groups="veganet_commission.group_dg,base.group_system"/>
+                        groups="Commission.group_dg,base.group_system"/>
                     <button name="action_open_refuse_wizard" type="object" string="Refuser"
                         invisible="state != 'verified'"
-                        groups="veganet_commission.group_dg,base.group_system"/>
+                        groups="Commission.group_dg,base.group_system"/>
                     <button name="action_mark_paid" type="object" string="Marquer Payé"
                         invisible="state != 'approved'"
-                        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+                        groups="Commission.group_rh,Commission.group_dg,base.group_system"/>
                     <button name="action_reset_to_draft" type="object" string="Remettre en brouillon"
                         invisible="state == 'paid'"
-                        groups="veganet_commission.group_dg,base.group_system"/>
+                        groups="Commission.group_dg,base.group_system"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,verified,approved,paid"/>
                 </header>
                 <sheet>
@@ -233,7 +233,7 @@
         ]</field>
         <field name="context">{
             'search_default_filter_commercial': 1,
-            'graph_view_ref': 'veganet_commission.view_commission_graph_commercial_dashboard',
+            'graph_view_ref': 'Commission.view_commission_graph_commercial_dashboard',
         }</field>
     </record>
 
@@ -244,7 +244,7 @@
         <field name="domain">[('state', 'in', ['approved', 'paid'])]</field>
         <field name="context">{
             'search_default_filter_approved': 1,
-            'graph_view_ref': 'veganet_commission.view_commission_graph_monthly',
+            'graph_view_ref': 'Commission.view_commission_graph_monthly',
         }</field>
     </record>
 
@@ -257,7 +257,7 @@
             ('commission_type', '=', 'commercial'),
         ]</field>
         <field name="context">{
-            'graph_view_ref': 'veganet_commission.view_commission_graph_top_commercial',
+            'graph_view_ref': 'Commission.view_commission_graph_top_commercial',
         }</field>
     </record>
 
@@ -270,7 +270,7 @@
             ('commission_type', '=', 'consultant'),
         ]</field>
         <field name="context">{
-            'graph_view_ref': 'veganet_commission.view_commission_graph_pie_consultants',
+            'graph_view_ref': 'Commission.view_commission_graph_pie_consultants',
         }</field>
     </record>
 

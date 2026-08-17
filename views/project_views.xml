@@ -12,7 +12,7 @@
                         type="object"
                         string="Calculer Commissions"
                         class="btn-primary"
-                        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+                        groups="Commission.group_rh,Commission.group_dg,base.group_system"/>
             </xpath>
 
            

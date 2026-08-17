@@ -3,7 +3,7 @@
         id="menu_veganet_root"
         name="Commissions &amp; Primes"
         sequence="10"
-        groups="veganet_commission.group_commercial,veganet_commission.group_project_manager,veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+        groups="Commission.group_commercial,Commission.group_project_manager,Commission.group_rh,Commission.group_dg,base.group_system"/>
 
     <menuitem
         id="menu_my_commissions"
@@ -11,7 +11,7 @@
         parent="menu_veganet_root"
         action="action_my_commissions"
         sequence="1"
-        groups="veganet_commission.group_commercial"/>
+        groups="Commission.group_commercial"/>
 
     <record id="action_allocation" model="ir.actions.act_window">
         <field name="name">Affectations Consultants</field>
@@ -25,7 +25,7 @@
         parent="menu_veganet_root"
         action="action_allocation"
         sequence="2"
-        groups="veganet_commission.group_project_manager,veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+        groups="Commission.group_project_manager,Commission.group_rh,Commission.group_dg,base.group_system"/>
 
     <record id="action_commission" model="ir.actions.act_window">
         <field name="name">Commissions &amp; Primes</field>
@@ -39,7 +39,7 @@
         parent="menu_veganet_root"
         action="action_commission"
         sequence="3"
-        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+        groups="Commission.group_rh,Commission.group_dg,base.group_system"/>
 
     <menuitem
         id="menu_rh_validation"
@@ -47,7 +47,7 @@
         parent="menu_veganet_root"
         action="action_rh_validation"
         sequence="4"
-        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+        groups="Commission.group_rh,Commission.group_dg,base.group_system"/>
 
     <menuitem
         id="menu_dg_validation"
@@ -55,14 +55,14 @@
         parent="menu_veganet_root"
         action="action_dg_validation"
         sequence="5"
-        groups="veganet_commission.group_dg,base.group_system"/>
+        groups="Commission.group_dg,base.group_system"/>
 
     <menuitem
         id="menu_dashboard_kpi"
         name="Tableau de Bord KPI"
         parent="menu_veganet_root"
         sequence="6"
-        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+        groups="Commission.group_rh,Commission.group_dg,base.group_system"/>
 
     <record id="menu_dashboard_kpi" model="ir.ui.menu">
         <field name="action" eval="False"/>
@@ -95,7 +95,7 @@
         parent="menu_veganet_root"
         action="action_payroll_export_wizard"
         sequence="7"
-        groups="veganet_commission.group_rh,veganet_commission.group_dg,base.group_system"/>
+        groups="Commission.group_rh,Commission.group_dg,base.group_system"/>
 
     <record id="action_commission_scale" model="ir.actions.act_window">
         <field name="name">Barèmes Commissions</field>
@@ -109,6 +109,6 @@
         parent="menu_veganet_root"
         action="action_commission_scale"
         sequence="8"
-        groups="veganet_commission.group_dg,base.group_system"/>
+        groups="Commission.group_dg,base.group_system"/>
 
 </odoo>
