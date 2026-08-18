@@ -23,21 +23,26 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U odoo"
-          --health-interval 10s
+          --health-cmd "pg_isready -U odoo -d postgres"
+          --health-interval 5s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 10
 
     steps:
 
-      # 1. Download the Commission repository
+      # ---------------------------------------------------------
+      # 1. Checkout Commission module
+      # ---------------------------------------------------------
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Install Linux dependencies required by Odoo
+      # ---------------------------------------------------------
+      # 2. Install system dependencies
+      # ---------------------------------------------------------
       - name: Install system dependencies
         run: |
           sudo apt-get update
+
           sudo apt-get install -y \
             python3-dev \
             python3-pip \
@@ -53,43 +58,105 @@ jobs:
             libffi-dev \
             zlib1g-dev \
             libjpeg8-dev \
-            libopenjp2-7-dev
+            libopenjp2-7-dev \
+            libfreetype6-dev \
+            liblcms2-dev \
+            libwebp-dev \
+            libtiff-dev \
+            libharfbuzz-dev \
+            libfribidi-dev
 
-      # 3. Download Odoo 19
+      # ---------------------------------------------------------
+      # 3. Clone Odoo 19
+      # ---------------------------------------------------------
       - name: Clone Odoo 19
         run: |
-          git clone --depth 1 --branch 19.0 \
+          git clone \
+            --depth 1 \
+            --branch 19.0 \
             https://github.com/odoo/odoo.git \
             odoo
 
+      # ---------------------------------------------------------
       # 4. Create Python virtual environment
+      # ---------------------------------------------------------
       - name: Create Python virtual environment
         run: |
           python3 -m venv venv
-          source venv/bin/activate
-          python -m pip install --upgrade pip setuptools wheel
 
-      # 5. Install Odoo Python dependencies
+          source venv/bin/activate
+
+          python -m pip install --upgrade \
+            pip \
+            setuptools \
+            wheel
+
+      # ---------------------------------------------------------
+      # 5. Install Odoo dependencies
+      # ---------------------------------------------------------
       - name: Install Odoo Python dependencies
         run: |
           source venv/bin/activate
-          pip install -r odoo/requirements.txt
 
-      # 6. Verify repository structure
+          pip install \
+            -r odoo/requirements.txt
+
+      # ---------------------------------------------------------
+      # 6. Verify PostgreSQL
+      # ---------------------------------------------------------
+      - name: Verify PostgreSQL
+        run: |
+          sudo apt-get install -y postgresql-client
+
+          pg_isready \
+            -h 127.0.0.1 \
+            -p 5432 \
+            -U odoo
+
+      # ---------------------------------------------------------
+      # 7. Verify Commission module
+      # ---------------------------------------------------------
       - name: Verify Commission module
         run: |
-          echo "Checking Commission module..."
+          echo "======================================"
+          echo "Checking Commission module"
+          echo "======================================"
+
           test -f __manifest__.py
           test -d models
           test -d views
           test -d security
           test -d tests
 
-          echo "Commission module found:"
+          echo ""
+          echo "Module manifest:"
           cat __manifest__.py
 
-      # 7. Run Odoo tests
-      - name: Run Odoo tests
+          echo ""
+          echo "Python files:"
+          find . -name "*.py" \
+            -not -path "./.git/*" \
+            -not -path "./odoo/*" \
+            -not -path "./venv/*"
+
+      # ---------------------------------------------------------
+      # 8. Check Python syntax
+      # ---------------------------------------------------------
+      - name: Check Python syntax
+        run: |
+          source venv/bin/activate
+
+          python -m compileall \
+            -q \
+            models \
+            wizards \
+            report \
+            tests
+
+      # ---------------------------------------------------------
+      # 9. Install Commission and run tests
+      # ---------------------------------------------------------
+      - name: Run Odoo Commission tests
         run: |
           source venv/bin/activate
 
@@ -99,8 +166,18 @@ jobs:
             --db_port=5432 \
             --db_user=odoo \
             --db_password=odoo \
-            -d test_commission \
-            -i Commission \
+            --database=test_commission \
+            --init=Commission \
             --test-enable \
             --stop-after-init \
-            --log-level=test
+            --log-level=info
+
+      # ---------------------------------------------------------
+      # 10. Display test result
+      # ---------------------------------------------------------
+      - name: CI completed
+        if: success()
+        run: |
+          echo "======================================"
+          echo "✅ ODOO COMMISSION CI PASSED"
+          echo "======================================"
