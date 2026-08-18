@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
 
 jobs:
+
   test:
     name: Test Odoo 19 - Commission
     runs-on: ubuntu-24.04
@@ -16,12 +18,15 @@ jobs:
     services:
       postgres:
         image: postgres:16
+
         env:
           POSTGRES_USER: odoo
           POSTGRES_PASSWORD: odoo
           POSTGRES_DB: postgres
+
         ports:
           - 5432:5432
+
         options: >-
           --health-cmd="pg_isready -U odoo -d postgres"
           --health-interval=5s
@@ -30,15 +35,17 @@ jobs:
 
     steps:
 
-      # ============================================================
-      # 1. Checkout
-      # ============================================================
-      - name: Checkout Commission module
+      # ==========================================================
+      # 1. Checkout du module Commission
+      # ==========================================================
+
+      - name: Checkout Commission
         uses: actions/checkout@v4
 
-      # ============================================================
-      # 2. Install system dependencies
-      # ============================================================
+      # ==========================================================
+      # 2. Installer les dépendances système
+      # ==========================================================
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -59,22 +66,37 @@ jobs:
             zlib1g-dev \
             libopenjp2-7-dev
 
-          sudo apt-get clean
+      # ==========================================================
+      # 3. Télécharger Odoo 19
+      # ==========================================================
 
-      # ============================================================
-      # 3. Download Odoo 19
-      # ============================================================
-      - name: Checkout Odoo 19
-        uses: actions/checkout@v4
-        with:
-          repository: odoo/odoo
-          ref: 19.0
-          path: odoo
-          fetch-depth: 1
+      - name: Clone Odoo 19
+        run: |
+          git clone \
+            --depth 1 \
+            --branch 19.0 \
+            https://github.com/odoo/odoo.git \
+            odoo
 
-      # ============================================================
-      # 4. Python virtual environment
-      # ============================================================
+      # ==========================================================
+      # 4. Vérifier Odoo
+      # ==========================================================
+
+      - name: Verify Odoo
+        run: |
+          echo "Odoo branch:"
+          cd odoo
+          git branch --show-current
+
+          echo "Odoo commit:"
+          git rev-parse --short HEAD
+
+          test -f odoo-bin
+
+      # ==========================================================
+      # 5. Créer environnement Python
+      # ==========================================================
+
       - name: Create Python virtual environment
         run: |
           python3 -m venv venv
@@ -85,32 +107,38 @@ jobs:
             setuptools \
             wheel
 
-      # ============================================================
-      # 5. Cache Python dependencies
-      # ============================================================
-      - name: Cache Python dependencies
+      # ==========================================================
+      # 6. Cache des dépendances Python
+      # ==========================================================
+
+      - name: Cache pip
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-python-odoo19-${{ hashFiles('odoo/requirements.txt') }}
+          key: ${{ runner.os }}-odoo19-${{ hashFiles('odoo/requirements.txt') }}
           restore-keys: |
-            ${{ runner.os }}-python-odoo19-
+            ${{ runner.os }}-odoo19-
 
-      # ============================================================
-      # 6. Install Odoo dependencies
-      # ============================================================
+      # ==========================================================
+      # 7. Installer dépendances Odoo
+      # ==========================================================
+
       - name: Install Odoo Python dependencies
         run: |
           ./venv/bin/pip install \
             --prefer-binary \
             -r odoo/requirements.txt
 
-      # ============================================================
-      # 7. Verify module
-      # ============================================================
+      # ==========================================================
+      # 8. Vérifier le module Commission
+      # ==========================================================
+
       - name: Verify Commission module
         run: |
-          echo "===== Commission module ====="
+
+          echo "======================================"
+          echo "Checking Commission module"
+          echo "======================================"
 
           test -f __manifest__.py
           test -f models/__init__.py
@@ -118,32 +146,60 @@ jobs:
           test -d views
           test -d security
           test -d tests
+          test -d report
+          test -d wizards
 
-          echo "Module structure:"
-          find . \
-            -type f \
-            ! -path './.git/*' \
-            ! -path './__pycache__/*' \
-            ! -path '*/__pycache__/*' \
-            | sort
+          echo "Manifest:"
+          cat __manifest__.py
 
-      # ============================================================
-      # 8. Validate Python syntax
-      # ============================================================
+      # ==========================================================
+      # 9. Vérification syntaxe Python
+      # ==========================================================
+
       - name: Check Python syntax
         run: |
-          ./venv/bin/python -m compileall \
-            -q \
+
+          ./venv/bin/python -m compileall -q \
             models \
             report \
             tests \
             wizards
 
-      # ============================================================
-      # 9. Run Odoo Commission tests
-      # ============================================================
+          echo "Python syntax: OK"
+
+      # ==========================================================
+      # 10. Vérifier PostgreSQL
+      # ==========================================================
+
+      - name: Check PostgreSQL
+        run: |
+
+          python3 - <<'PY'
+          import socket
+          import time
+
+          host = "127.0.0.1"
+          port = 5432
+
+          for i in range(30):
+              try:
+                  with socket.create_connection((host, port), timeout=2):
+                      print("PostgreSQL is ready")
+                      break
+              except Exception:
+                  print("Waiting for PostgreSQL...")
+                  time.sleep(2)
+          else:
+              raise SystemExit("PostgreSQL is not available")
+          PY
+
+      # ==========================================================
+      # 11. Tests Odoo
+      # ==========================================================
+
       - name: Run Odoo Commission tests
         run: |
+
           ./venv/bin/python odoo/odoo-bin \
             --addons-path=odoo/addons,. \
             --db_host=127.0.0.1 \
@@ -156,17 +212,22 @@ jobs:
             --stop-after-init \
             --log-level=test
 
-      # ============================================================
-      # 10. CI success
-      # ============================================================
+      # ==========================================================
+      # 12. Succès
+      # ==========================================================
+
       - name: CI Success
         if: success()
         run: |
+
+          echo ""
           echo "=========================================="
-          echo "   ODOO COMMISSION CI PASSED"
+          echo "       ODOO COMMISSION CI PASSED"
           echo "=========================================="
-          echo "Odoo version : 19.0"
-          echo "PostgreSQL   : 16"
-          echo "Module       : Commission"
-          echo "Tests        : PASSED"
+          echo ""
+          echo "Odoo        : 19.0"
+          echo "PostgreSQL  : 16"
+          echo "Module      : Commission"
+          echo "Tests       : PASSED"
+          echo ""
           echo "=========================================="
