@@ -36,7 +36,7 @@ jobs:
     steps:
 
       # ==========================================================
-      # 1. Checkout du module Commission
+      # 1. Checkout
       # ==========================================================
 
       - name: Checkout Commission
@@ -44,42 +44,76 @@ jobs:
 
 
       # ==========================================================
-      # 2. Installer les dépendances système
+      # 2. Configuration APT
+      # ==========================================================
+
+      - name: Configure Ubuntu APT
+        timeout-minutes: 3
+        run: |
+
+          set -e
+
+          echo "======================================"
+          echo "Configuring Ubuntu APT"
+          echo "======================================"
+
+          echo ""
+          echo "APT mirror configuration:"
+          cat /etc/apt/apt-mirrors.txt 2>/dev/null || true
+
+          echo ""
+          echo "Original Ubuntu sources:"
+          find /etc/apt \
+            -type f \
+            \( -name "*.list" -o -name "*.sources" \) \
+            -print \
+            -exec cat {} \; \
+            2>/dev/null || true
+
+          echo ""
+          echo "Replacing Azure Ubuntu mirror..."
+
+          sudo find /etc/apt \
+            -type f \
+            \( -name "*.list" -o -name "*.sources" \) \
+            -exec sed -i \
+            's|http://azure.archive.ubuntu.com/ubuntu|http://archive.ubuntu.com/ubuntu|g' {} \; \
+            2>/dev/null || true
+
+          sudo find /etc/apt \
+            -type f \
+            \( -name "*.list" -o -name "*.sources" \) \
+            -exec sed -i \
+            's|https://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' {} \; \
+            2>/dev/null || true
+
+          echo ""
+          echo "Checking remaining Azure mirror references..."
+
+          sudo grep -R \
+            "azure.archive.ubuntu.com" \
+            /etc/apt \
+            2>/dev/null || true
+
+          echo ""
+          echo "APT configuration completed."
+
+
+      # ==========================================================
+      # 3. Installer dépendances système
       # ==========================================================
 
       - name: Install system dependencies
         timeout-minutes: 10
         run: |
 
+          set -e
+
           echo "======================================"
-          echo "Configuring Ubuntu package sources"
+          echo "Updating APT"
           echo "======================================"
 
-          # Remplacer le miroir Azure Ubuntu problématique
-          if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
-            sudo sed -i \
-              's|http://azure.archive.ubuntu.com/ubuntu|http://archive.ubuntu.com/ubuntu|g' \
-              /etc/apt/sources.list.d/ubuntu.sources
-          fi
-
-          if [ -f /etc/apt/sources.list ]; then
-            sudo sed -i \
-              's|http://azure.archive.ubuntu.com/ubuntu|http://archive.ubuntu.com/ubuntu|g' \
-              /etc/apt/sources.list
-          fi
-
-          echo ""
-          echo "APT sources:"
-          grep -R \
-            "archive.ubuntu.com\|azure.archive.ubuntu.com" \
-            /etc/apt/sources.list \
-            /etc/apt/sources.list.d/ \
-            2>/dev/null || true
-
-          echo ""
-          echo "======================================"
-          echo "Updating package lists"
-          echo "======================================"
+          sudo apt-get clean
 
           sudo apt-get \
             -o Acquire::Retries=3 \
@@ -92,7 +126,8 @@ jobs:
           echo "Installing system dependencies"
           echo "======================================"
 
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+          sudo DEBIAN_FRONTEND=noninteractive \
+            apt-get install -y \
             --no-install-recommends \
             python3-dev \
             python3-pip \
@@ -113,9 +148,12 @@ jobs:
             libgdk-pixbuf-2.0-dev \
             wkhtmltopdf
 
+          echo ""
+          echo "System dependencies: OK"
+
 
       # ==========================================================
-      # 3. Vérifier wkhtmltopdf
+      # 4. Vérifier wkhtmltopdf
       # ==========================================================
 
       - name: Verify wkhtmltopdf
@@ -135,7 +173,7 @@ jobs:
 
 
       # ==========================================================
-      # 4. Télécharger Odoo 19
+      # 5. Télécharger Odoo 19
       # ==========================================================
 
       - name: Clone Odoo 19
@@ -154,7 +192,7 @@ jobs:
 
 
       # ==========================================================
-      # 5. Vérifier Odoo
+      # 6. Vérifier Odoo
       # ==========================================================
 
       - name: Verify Odoo
@@ -164,29 +202,25 @@ jobs:
           echo "Verifying Odoo"
           echo "======================================"
 
-          cd odoo
+          test -f odoo/odoo-bin
 
           echo ""
           echo "Odoo branch:"
+          cd odoo
           git branch --show-current
 
           echo ""
           echo "Odoo commit:"
           git rev-parse --short HEAD
 
-          echo ""
-          echo "Checking odoo-bin:"
-
-          test -f odoo-bin
+          cd ..
 
           echo ""
           echo "Odoo installation: OK"
 
-          cd ..
-
 
       # ==========================================================
-      # 6. Créer environnement Python
+      # 7. Environnement Python
       # ==========================================================
 
       - name: Create Python virtual environment
@@ -205,9 +239,12 @@ jobs:
             setuptools \
             wheel
 
+          echo ""
+          echo "Virtual environment: OK"
+
 
       # ==========================================================
-      # 7. Cache des dépendances Python
+      # 8. Cache pip
       # ==========================================================
 
       - name: Cache pip
@@ -220,11 +257,11 @@ jobs:
 
 
       # ==========================================================
-      # 8. Installer les dépendances Python Odoo
+      # 9. Dépendances Python Odoo
       # ==========================================================
 
       - name: Install Odoo Python dependencies
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: |
 
           echo "======================================"
@@ -235,9 +272,12 @@ jobs:
             --prefer-binary \
             -r odoo/requirements.txt
 
+          echo ""
+          echo "Python dependencies: OK"
+
 
       # ==========================================================
-      # 9. Installer rlPyCairo
+      # 10. rlPyCairo
       # ==========================================================
 
       - name: Install PDF rendering dependencies
@@ -252,12 +292,16 @@ jobs:
             --prefer-binary \
             rlPyCairo
 
+          echo ""
+          echo "PDF dependencies installed."
+
 
       # ==========================================================
-      # 10. Vérifier les dépendances PDF
+      # 11. Vérification PDF
       # ==========================================================
 
       - name: Verify PDF dependencies
+        timeout-minutes: 2
         run: |
 
           echo "======================================"
@@ -279,7 +323,7 @@ jobs:
 
 
       # ==========================================================
-      # 11. Vérifier le module Commission
+      # 12. Vérifier le module Commission
       # ==========================================================
 
       - name: Verify Commission module
@@ -291,7 +335,6 @@ jobs:
 
           test -f __manifest__.py
           test -f __init__.py
-
           test -f models/__init__.py
 
           test -d models
@@ -310,7 +353,7 @@ jobs:
 
 
       # ==========================================================
-      # 12. Vérification syntaxe Python
+      # 13. Syntaxe Python
       # ==========================================================
 
       - name: Check Python syntax
@@ -332,7 +375,7 @@ jobs:
 
 
       # ==========================================================
-      # 13. Vérifier PostgreSQL
+      # 14. PostgreSQL
       # ==========================================================
 
       - name: Check PostgreSQL
@@ -350,21 +393,31 @@ jobs:
           host = "127.0.0.1"
           port = 5432
 
-          for i in range(30):
+          for attempt in range(30):
               try:
-                  with socket.create_connection((host, port), timeout=2):
+                  with socket.create_connection(
+                      (host, port),
+                      timeout=2
+                  ):
                       print("PostgreSQL is ready")
                       break
-              except Exception:
-                  print("Waiting for PostgreSQL...")
+
+              except Exception as error:
+                  print(
+                      f"Waiting for PostgreSQL... "
+                      f"attempt {attempt + 1}/30"
+                  )
                   time.sleep(2)
+
           else:
-              raise SystemExit("PostgreSQL is not available")
+              raise SystemExit(
+                  "PostgreSQL is not available"
+              )
           PY
 
 
       # ==========================================================
-      # 14. Vérifier la connexion PostgreSQL
+      # 15. Connexion PostgreSQL
       # ==========================================================
 
       - name: Verify PostgreSQL connection
@@ -393,7 +446,7 @@ jobs:
 
 
       # ==========================================================
-      # 15. Tests Odoo Commission
+      # 16. Tests Odoo Commission
       # ==========================================================
 
       - name: Run Odoo Commission tests
@@ -404,7 +457,8 @@ jobs:
           echo "Running Odoo Commission tests"
           echo "======================================"
 
-          ./venv/bin/python odoo/odoo-bin \
+          ./venv/bin/python \
+            odoo/odoo-bin \
             --addons-path=odoo/addons,. \
             --db_host=127.0.0.1 \
             --db_port=5432 \
@@ -418,7 +472,7 @@ jobs:
 
 
       # ==========================================================
-      # 16. Succès
+      # 17. Succès
       # ==========================================================
 
       - name: CI Success
