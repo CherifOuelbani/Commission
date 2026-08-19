@@ -2,7 +2,7 @@ from odoo import api, models
 
 
 class PayrollCommissionReport(models.AbstractModel):
-    _name = 'report.Commission.report_payroll_commission'
+    _name = 'report.commission.report_payroll_commission'
     _description = 'Rapport paie commissions'
 
     @api.model
