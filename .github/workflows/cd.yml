@@ -2,7 +2,8 @@ name: Odoo 19 Commission CD
 
 on:
   workflow_run:
-    workflows: ["Odoo 19 Commission CI"]
+    workflows:
+      - "Odoo 19 Commission CI"
     types:
       - completed
 
@@ -10,122 +11,130 @@ jobs:
 
   deploy:
     name: Deploy Odoo Commission
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: self-hosted
+
+    # Déployer uniquement si le CI est terminé avec succès
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
 
     steps:
 
       # ==========================================================
-      # 1. Vérification du runner
+      # 1. Informations environnement
       # ==========================================================
 
       - name: Check deployment runner
         run: |
-
-          set -e
-
           echo "======================================"
           echo "DEPLOYMENT RUNNER"
           echo "======================================"
 
-          echo ""
-          echo "User:"
           whoami
-
-          echo ""
-          echo "Hostname:"
           hostname
+          pwd
 
           echo ""
-          echo "Runner:"
-          echo "self-hosted"
+          echo "Runner user:"
+          id
 
       # ==========================================================
-      # 2. Vérifier le dépôt
+      # 2. Vérifier accès au serveur Odoo
       # ==========================================================
 
-      - name: Check Commission repository
+      - name: Check Odoo deployment directory
         run: |
-
-          set -e
-
           echo "======================================"
-          echo "COMMISSION REPOSITORY"
+          echo "CHECK ODOO DIRECTORY"
           echo "======================================"
 
-          sudo -u odoo git \
-            -C /opt/odoo/custom-addons/Commission \
-            status
+          sudo -u odoo test -d /opt/odoo/custom-addons/Commission
 
-          echo ""
-          echo "Current branch:"
-
-          sudo -u odoo git \
-            -C /opt/odoo/custom-addons/Commission \
-            branch --show-current
+          sudo -u odoo ls -la /opt/odoo/custom-addons/Commission
 
       # ==========================================================
-      # 3. Git Pull
+      # 3. Git pull
       # ==========================================================
 
       - name: Pull latest Commission code
         run: |
-
-          set -e
-
           echo "======================================"
           echo "GIT PULL"
           echo "======================================"
 
-          sudo -u odoo git \
-            -C /opt/odoo/custom-addons/Commission \
-            pull origin main
+          sudo -u odoo git -C /opt/odoo/custom-addons/Commission status
+
+          sudo -u odoo git -C /opt/odoo/custom-addons/Commission fetch origin main
+
+          sudo -u odoo git -C /opt/odoo/custom-addons/Commission reset --hard origin/main
 
           echo ""
           echo "Current commit:"
-
-          sudo -u odoo git \
-            -C /opt/odoo/custom-addons/Commission \
-            rev-parse --short HEAD
-
-          echo ""
-          echo "Git pull: OK"
+          sudo -u odoo git -C /opt/odoo/custom-addons/Commission rev-parse --short HEAD
 
       # ==========================================================
-      # 4. Vérification du module
+      # 4. Vérifier structure du module
       # ==========================================================
 
       - name: Verify Commission module
         run: |
-
-          set -e
-
           echo "======================================"
           echo "VERIFY COMMISSION MODULE"
           echo "======================================"
 
-          test -f /opt/odoo/custom-addons/Commission/__manifest__.py
+          MODULE=/opt/odoo/custom-addons/Commission
 
-          test -d /opt/odoo/custom-addons/Commission/models
-          test -d /opt/odoo/custom-addons/Commission/views
-          test -d /opt/odoo/custom-addons/Commission/security
-          test -d /opt/odoo/custom-addons/Commission/tests
-          test -d /opt/odoo/custom-addons/Commission/report
+          sudo -u odoo test -f "$MODULE/__manifest__.py"
+          sudo -u odoo test -f "$MODULE/__init__.py"
+
+          sudo -u odoo test -d "$MODULE/models"
+          sudo -u odoo test -d "$MODULE/views"
+          sudo -u odoo test -d "$MODULE/security"
+          sudo -u odoo test -d "$MODULE/tests"
+          sudo -u odoo test -d "$MODULE/report"
+          sudo -u odoo test -d "$MODULE/wizards"
 
           echo ""
           echo "Commission module structure: OK"
 
       # ==========================================================
-      # 5. Upgrade du module Odoo
+      # 5. Vérifier le manifest
       # ==========================================================
 
-      - name: Upgrade Commission module
+      - name: Verify manifest
         run: |
-
-          set -e
-
           echo "======================================"
-          echo "ODOO COMMISSION MODULE UPGRADE"
+          echo "VERIFY MANIFEST"
+          echo "======================================"
+
+          sudo -u odoo cat \
+            /opt/odoo/custom-addons/Commission/__manifest__.py
+
+      # ==========================================================
+      # 6. Vérifier Python
+      # ==========================================================
+
+      - name: Check Python syntax
+        run: |
+          echo "======================================"
+          echo "CHECK PYTHON SYNTAX"
+          echo "======================================"
+
+          sudo -u odoo /opt/odoo/venv/bin/python \
+            -m compileall -q \
+            /opt/odoo/custom-addons/Commission/models \
+            /opt/odoo/custom-addons/Commission/report \
+            /opt/odoo/custom-addons/Commission/tests \
+            /opt/odoo/custom-addons/Commission/wizards
+
+          echo "Python syntax: OK"
+
+      # ==========================================================
+      # 7. Mise à jour du module Odoo
+      # ==========================================================
+
+      - name: Update Commission module
+        run: |
+          echo "======================================"
+          echo "UPDATE ODOO COMMISSION MODULE"
           echo "======================================"
 
           sudo -u odoo \
@@ -137,123 +146,111 @@ jobs:
             --stop-after-init
 
           echo ""
-          echo "Odoo module upgrade: OK"
+          echo "Odoo module update: OK"
 
       # ==========================================================
-      # 6. Redémarrage Odoo
+      # 8. Redémarrer Odoo
       # ==========================================================
 
       - name: Restart Odoo
         run: |
-
-          set -e
-
           echo "======================================"
           echo "RESTART ODOO"
           echo "======================================"
 
           sudo /usr/bin/systemctl restart odoo
 
-          echo ""
-          echo "Waiting for Odoo to start..."
-
           sleep 5
 
           echo ""
-          echo "Odoo status:"
-
+          echo "Odoo service status:"
           sudo /usr/bin/systemctl status odoo --no-pager
 
-          echo ""
-          echo "Odoo restart: OK"
-
       # ==========================================================
-      # 7. Vérification du service Odoo
+      # 9. Vérifier que Odoo est actif
       # ==========================================================
 
       - name: Verify Odoo service
         run: |
-
-          set -e
-
           echo "======================================"
           echo "VERIFY ODOO SERVICE"
           echo "======================================"
 
           STATUS=$(sudo /usr/bin/systemctl is-active odoo)
 
-          echo ""
           echo "Odoo status: $STATUS"
 
           if [ "$STATUS" != "active" ]; then
-            echo ""
-            echo "ERROR: Odoo service is not active"
+            echo "ERROR: Odoo is not active"
             exit 1
           fi
 
-          echo ""
           echo "Odoo service: OK"
 
       # ==========================================================
-      # 8. Vérification HTTP
+      # 10. Vérification HTTP
       # ==========================================================
 
-      - name: Verify Odoo HTTP
+      - name: Verify HTTP
         run: |
-
-          set -e
-
           echo "======================================"
-          echo "HTTP HEALTH CHECK"
+          echo "VERIFY HTTP"
           echo "======================================"
 
-          URL="http://localhost:8069/web/login"
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            http://127.0.0.1:8069/web/login)
 
-          echo ""
-          echo "Checking:"
-          echo "$URL"
+          echo "HTTP status: $HTTP_STATUS"
 
-          HTTP_CODE=$(curl \
-            --silent \
-            --output /dev/null \
-            --write-out "%{http_code}" \
-            "$URL")
-
-          echo ""
-          echo "HTTP status: $HTTP_CODE"
-
-          if [ "$HTTP_CODE" != "200" ]; then
-            echo ""
-            echo "ERROR: Odoo HTTP health check failed"
+          if [ "$HTTP_STATUS" != "200" ]; then
+            echo "ERROR: Odoo HTTP check failed"
             exit 1
           fi
 
-          echo ""
-          echo "HTTP health check: OK"
+          echo "HTTP verification: OK"
 
       # ==========================================================
-      # 9. Vérification finale
+      # 11. Vérifier module dans PostgreSQL
       # ==========================================================
 
-      - name: Deployment Success
+      - name: Verify Commission installation
+        run: |
+          echo "======================================"
+          echo "VERIFY COMMISSION INSTALLATION"
+          echo "======================================"
+
+          RESULT=$(sudo -u odoo psql \
+            -d odoo_test \
+            -tAc \
+            "SELECT state FROM ir_module_module WHERE name='Commission';")
+
+          echo "Commission state: $RESULT"
+
+          if [ "$RESULT" != "installed" ]; then
+            echo "ERROR: Commission module is not installed"
+            exit 1
+          fi
+
+          echo "Commission module: INSTALLED"
+
+      # ==========================================================
+      # 12. Deployment success
+      # ==========================================================
+
+      - name: Deployment success
         if: success()
         run: |
-
           echo ""
           echo "=========================================="
-          echo " ODOO 19 COMMISSION DEPLOYMENT PASSED"
+          echo "      ODOO 19 COMMISSION CD PASSED"
           echo "=========================================="
           echo ""
-          echo "Runner         : self-hosted"
-          echo "User           : vmodoo"
-          echo "Module         : Commission"
-          echo "Database       : odoo_test"
-          echo "Git pull       : OK"
-          echo "Module upgrade : OK"
-          echo "Odoo restart   : OK"
-          echo "Service        : ACTIVE"
-          echo "HTTP           : 200 OK"
+          echo "Git         : OK"
+          echo "Module      : OK"
+          echo "Python      : OK"
+          echo "Odoo update : OK"
+          echo "Odoo restart: OK"
+          echo "HTTP        : OK"
+          echo "Database    : OK"
           echo ""
-          echo "=========================================="
-          echo "        DEPLOYMENT SUCCESSFUL"
           echo "=========================================="
