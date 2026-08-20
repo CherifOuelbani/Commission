@@ -18,28 +18,29 @@ jobs:
       - name: Deploy Commission
         run: |
 
+          set -e
+
           echo "======================================"
           echo "ODOO COMMISSION DEPLOYMENT"
           echo "======================================"
 
-          cd /opt/odoo/custom-addons/Commission
+          echo ""
+          echo "Runner user:"
+          whoami
 
           echo ""
-          echo "Current branch:"
-          git branch --show-current
+          echo "Pulling latest code as odoo..."
+
+          sudo -u odoo git \
+            -C /opt/odoo/custom-addons/Commission \
+            pull origin main
 
           echo ""
           echo "Current commit:"
-          git rev-parse --short HEAD
 
-          echo ""
-          echo "Pulling latest code..."
-
-          git pull origin main
-
-          echo ""
-          echo "New commit:"
-          git rev-parse --short HEAD
+          sudo -u odoo git \
+            -C /opt/odoo/custom-addons/Commission \
+            rev-parse --short HEAD
 
           echo ""
           echo "Git pull: OK"
