@@ -1,0 +1,39 @@
+name: Odoo 19 Commission CD
+
+on:
+  workflow_run:
+    workflows: ["Odoo 19 Commission CI"]
+    types:
+      - completed
+
+jobs:
+
+  deploy-test:
+    name: Test deployment runner
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: self-hosted
+
+    steps:
+
+      - name: Test runner
+        run: |
+          echo "======================================"
+          echo "CD RUNNER TEST"
+          echo "======================================"
+
+          echo "Hostname:"
+          hostname
+
+          echo ""
+          echo "User:"
+          whoami
+
+          echo ""
+          echo "Working directory:"
+          pwd
+
+          echo ""
+          echo "Runner:"
+          echo "GitHub self-hosted runner is working!"
+
+          echo "======================================"
