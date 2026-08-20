@@ -28,6 +28,7 @@ jobs:
           echo "DEPLOYMENT RUNNER"
           echo "======================================"
 
+          echo ""
           echo "User:"
           whoami
 
@@ -40,7 +41,31 @@ jobs:
           echo "self-hosted"
 
       # ==========================================================
-      # 2. Git Pull
+      # 2. Vérifier le dépôt
+      # ==========================================================
+
+      - name: Check Commission repository
+        run: |
+
+          set -e
+
+          echo "======================================"
+          echo "COMMISSION REPOSITORY"
+          echo "======================================"
+
+          sudo -u odoo git \
+            -C /opt/odoo/custom-addons/Commission \
+            status
+
+          echo ""
+          echo "Current branch:"
+
+          sudo -u odoo git \
+            -C /opt/odoo/custom-addons/Commission \
+            branch --show-current
+
+      # ==========================================================
+      # 3. Git Pull
       # ==========================================================
 
       - name: Pull latest Commission code
@@ -67,7 +92,31 @@ jobs:
           echo "Git pull: OK"
 
       # ==========================================================
-      # 3. Upgrade du module Odoo
+      # 4. Vérification du module
+      # ==========================================================
+
+      - name: Verify Commission module
+        run: |
+
+          set -e
+
+          echo "======================================"
+          echo "VERIFY COMMISSION MODULE"
+          echo "======================================"
+
+          test -f /opt/odoo/custom-addons/Commission/__manifest__.py
+
+          test -d /opt/odoo/custom-addons/Commission/models
+          test -d /opt/odoo/custom-addons/Commission/views
+          test -d /opt/odoo/custom-addons/Commission/security
+          test -d /opt/odoo/custom-addons/Commission/tests
+          test -d /opt/odoo/custom-addons/Commission/report
+
+          echo ""
+          echo "Commission module structure: OK"
+
+      # ==========================================================
+      # 5. Upgrade du module Odoo
       # ==========================================================
 
       - name: Upgrade Commission module
@@ -76,7 +125,7 @@ jobs:
           set -e
 
           echo "======================================"
-          echo "ODOO MODULE UPGRADE"
+          echo "ODOO COMMISSION MODULE UPGRADE"
           echo "======================================"
 
           sudo -u odoo \
@@ -91,7 +140,7 @@ jobs:
           echo "Odoo module upgrade: OK"
 
       # ==========================================================
-      # 4. Redémarrage Odoo
+      # 6. Redémarrage Odoo
       # ==========================================================
 
       - name: Restart Odoo
@@ -103,23 +152,23 @@ jobs:
           echo "RESTART ODOO"
           echo "======================================"
 
-          sudo -u odoo sudo /usr/bin/systemctl restart odoo
+          sudo /usr/bin/systemctl restart odoo
 
           echo ""
-          echo "Waiting for Odoo..."
+          echo "Waiting for Odoo to start..."
 
           sleep 5
 
           echo ""
           echo "Odoo status:"
 
-          sudo -u odoo sudo /usr/bin/systemctl status odoo --no-pager
+          sudo /usr/bin/systemctl status odoo --no-pager
 
           echo ""
           echo "Odoo restart: OK"
 
       # ==========================================================
-      # 5. Vérification du service
+      # 7. Vérification du service Odoo
       # ==========================================================
 
       - name: Verify Odoo service
@@ -131,12 +180,14 @@ jobs:
           echo "VERIFY ODOO SERVICE"
           echo "======================================"
 
-          STATUS=$(sudo -u odoo sudo /usr/bin/systemctl is-active odoo)
+          STATUS=$(sudo /usr/bin/systemctl is-active odoo)
 
+          echo ""
           echo "Odoo status: $STATUS"
 
           if [ "$STATUS" != "active" ]; then
-            echo "ERROR: Odoo is not active"
+            echo ""
+            echo "ERROR: Odoo service is not active"
             exit 1
           fi
 
@@ -144,7 +195,7 @@ jobs:
           echo "Odoo service: OK"
 
       # ==========================================================
-      # 6. Vérification HTTP
+      # 8. Vérification HTTP
       # ==========================================================
 
       - name: Verify Odoo HTTP
@@ -156,20 +207,24 @@ jobs:
           echo "HTTP HEALTH CHECK"
           echo "======================================"
 
+          URL="http://localhost:8069/web/login"
+
+          echo ""
           echo "Checking:"
-          echo "http://localhost:8069/web/login"
+          echo "$URL"
 
           HTTP_CODE=$(curl \
-            -s \
-            -o /dev/null \
-            -w "%{http_code}" \
-            http://localhost:8069/web/login)
+            --silent \
+            --output /dev/null \
+            --write-out "%{http_code}" \
+            "$URL")
 
           echo ""
           echo "HTTP status: $HTTP_CODE"
 
           if [ "$HTTP_CODE" != "200" ]; then
-            echo "ERROR: Odoo HTTP check failed"
+            echo ""
+            echo "ERROR: Odoo HTTP health check failed"
             exit 1
           fi
 
@@ -177,7 +232,7 @@ jobs:
           echo "HTTP health check: OK"
 
       # ==========================================================
-      # 7. Déploiement terminé
+      # 9. Vérification finale
       # ==========================================================
 
       - name: Deployment Success
@@ -186,13 +241,19 @@ jobs:
 
           echo ""
           echo "=========================================="
-          echo "   ODOO 19 COMMISSION DEPLOYMENT PASSED"
+          echo " ODOO 19 COMMISSION DEPLOYMENT PASSED"
           echo "=========================================="
           echo ""
+          echo "Runner         : self-hosted"
+          echo "User           : vmodoo"
+          echo "Module         : Commission"
+          echo "Database       : odoo_test"
           echo "Git pull       : OK"
           echo "Module upgrade : OK"
           echo "Odoo restart   : OK"
           echo "Service        : ACTIVE"
           echo "HTTP           : 200 OK"
           echo ""
+          echo "=========================================="
+          echo "        DEPLOYMENT SUCCESSFUL"
           echo "=========================================="
