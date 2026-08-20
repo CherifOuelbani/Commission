@@ -8,32 +8,40 @@ on:
 
 jobs:
 
-  deploy-test:
-    name: Test deployment runner
+  deploy:
+    name: Deploy Odoo Commission
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: self-hosted
 
     steps:
 
-      - name: Test runner
+      - name: Deploy Commission
         run: |
+
           echo "======================================"
-          echo "CD RUNNER TEST"
+          echo "ODOO COMMISSION DEPLOYMENT"
           echo "======================================"
 
-          echo "Hostname:"
-          hostname
+          cd /opt/odoo/custom-addons/Commission
 
           echo ""
-          echo "User:"
-          whoami
+          echo "Current branch:"
+          git branch --show-current
 
           echo ""
-          echo "Working directory:"
-          pwd
+          echo "Current commit:"
+          git rev-parse --short HEAD
 
           echo ""
-          echo "Runner:"
-          echo "GitHub self-hosted runner is working!"
+          echo "Pulling latest code..."
+
+          git pull origin main
+
+          echo ""
+          echo "New commit:"
+          git rev-parse --short HEAD
+
+          echo ""
+          echo "Git pull: OK"
 
           echo "======================================"
